@@ -4,12 +4,22 @@ from pathlib import Path
 import joblib
 import pandas as pd
 from fastapi import Depends, FastAPI, Header, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
 
 paquete = joblib.load(Path(__file__).parent / "modelo_co2.joblib")
 modelo, variables, rangos = paquete["modelo"], paquete["variables"], paquete["rangos"]
 
 app = FastAPI(title="API de emisiones de CO2")
+
+# CORS: qué sitios web pueden llamar la API desde el navegador.
+# En Render defina ORIGENES con la dirección de su sitio (sin "/" al final).
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=os.getenv("ORIGENES", "*").split(","),
+    allow_methods=["GET", "POST"],
+    allow_headers=["Content-Type", "X-API-Key"],
+)
 
 
 class Vehiculo(BaseModel):
